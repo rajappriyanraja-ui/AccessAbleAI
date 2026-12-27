@@ -7,6 +7,55 @@
     <meta name="description" content="AccessAble AI helps people plan inclusive journeys, explore nearby places and share accessibility information." />
     <title>AccessAble AI — Inclusive Mobility</title>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+      (() => {
+        const showBootError = (message) => {
+          const root = document.getElementById('root');
+          if (!root || root.dataset.appReady === 'true') return;
+          root.innerHTML = '';
+          const panel = document.createElement('div');
+          panel.style.cssText = 'max-width:720px;margin:48px auto;padding:24px;font:14px/1.6 Arial,sans-serif;color:#172033;background:#f5f7fb;border:1px solid #d8deea;border-radius:12px';
+          const heading = document.createElement('h2');
+          heading.textContent = 'AccessAble AI could not start';
+          heading.style.cssText = 'margin:0 0 8px;font-size:20px';
+          const detail = document.createElement('p');
+          detail.textContent = message;
+          const hint = document.createElement('p');
+          hint.textContent = 'Reload the page once. If this message remains, share a screenshot of it so the loading failure can be traced.';
+          panel.append(heading, detail, hint);
+          root.append(panel);
+        };
+        const checkStarted = () => {
+          const root = document.getElementById('root');
+          if (!root || root.dataset.appReady === 'true') return true;
+          if (!root.textContent.includes('Loading AccessAble AI')) {
+            root.dataset.appReady = 'true';
+            return true;
+          }
+          return false;
+        };
+        window.addEventListener('error', (event) => {
+          if (checkStarted()) return;
+          const detail = event.message || (event.target && event.target.src ? 'Could not load application script: ' + event.target.src : 'A JavaScript resource failed to load.');
+          showBootError(detail);
+        }, true);
+        window.addEventListener('unhandledrejection', (event) => {
+          if (!checkStarted()) showBootError('Application startup failed: ' + String(event.reason?.message || event.reason || 'Unknown asynchronous error'));
+        });
+        window.addEventListener('vite:preloadError', (event) => {
+          if (!checkStarted()) showBootError('A required application file could not be downloaded. ' + String(event.payload?.message || 'Try a hard refresh.'));
+        });
+        const startedCheck = window.setInterval(() => {
+          if (checkStarted()) window.clearInterval(startedCheck);
+        }, 300);
+        window.setTimeout(() => {
+          if (!checkStarted()) {
+            window.clearInterval(startedCheck);
+            showBootError('The React application bundle did not start within 12 seconds. This usually means the JavaScript bundle failed to load or execute.');
+          }
+        }, 12000);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"><div style="font:14px Arial,sans-serif;padding:32px">Loading AccessAble AI…</div></div>
