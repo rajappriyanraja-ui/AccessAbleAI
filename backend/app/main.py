@@ -10,9 +10,16 @@ from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, Integer, String, Text, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./accessable.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./accessable.db").strip()
+# Render and other hosts may provide postgres:// or postgresql:// URLs.
+# This project installs psycopg v3, so select its SQLAlchemy dialect explicitly.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
-CORS_ORIGINS = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
+DEFAULT_CORS_ORIGINS = "http://localhost:5173,https://rajappriyanraja-ui.github.io"
+CORS_ORIGINS = [x.strip() for x in os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",") if x.strip()]
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
